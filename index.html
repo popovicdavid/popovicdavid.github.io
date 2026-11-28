@@ -344,6 +344,23 @@ footer a:hover { color: var(--fg); text-decoration: underline; }
 </style>
 <!-- besøkstall (umami) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="f0d669c0-108f-42c0-94bb-7fa84323e416" data-domains="popovicdavid.github.io"></script>
+<!-- besøksvarsel (?meg = ikke varsle på denne enheten) -->
+<script>
+(function () {
+  if (location.hostname !== "popovicdavid.github.io") return;
+  if (/[?&]meg\b/.test(location.search)) localStorage.setItem("ikke-varsle", "1");
+  if (localStorage.getItem("ikke-varsle")) return;
+  var start = Date.now(), sendt = false;
+  function send() {
+    if (sendt) return; sendt = true;
+    var r = document.referrer ? new URL(document.referrer).hostname : "";
+    navigator.sendBeacon("https://besok-varsel.vercel.app/api/besok",
+      JSON.stringify({ d: (Date.now() - start) / 1000, p: location.pathname, r: r }));
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") send(); });
+  addEventListener("pagehide", send);
+})();
+</script>
 </head>
 <body>
 <div class="lang" role="group" aria-label="Språk / Language">
