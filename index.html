@@ -1244,8 +1244,12 @@ document.querySelectorAll('.area').forEach(el => {
   }
   async function run(fn) { locked = true; dragging = false; syncUi(); await fn(); locked = false; syncUi(); }
   const phone = matchMedia('(max-width: 699px)');   // ingen arkmodus på telefon
+  // Safari (og alle nettlesere på iPad) klarer ikke å tegne det skrå arket, så der er det vanlig modus
+  const webkit = /^Apple/.test(navigator.vendor);
+  const noSheet = () => phone.matches || webkit;
+  if (webkit) zoomBar.style.display = 'none';
   async function toSheet() {
-    if (locked || mode !== 'normal' || phone.matches) return;
+    if (locked || mode !== 'normal' || noSheet()) return;
     await run(async () => { goTo(VS); await settle(); });
   }
   // Tidsstyrt zoom uten hale, så vippingen kan starte med en gang zoomen er ferdig
@@ -1314,7 +1318,7 @@ document.querySelectorAll('.area').forEach(el => {
   }, true);
 
   // Siden åpnes alltid i arkmodus, med glideren på 1/3 (ikke på telefon)
-  if (!phone.matches) {
+  if (!noSheet()) {
     history.scrollRestoration = 'manual';
     scrollTo(0, 0);
     vc = vt = VS + (1 - VS) / 3;
