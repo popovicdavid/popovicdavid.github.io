@@ -391,7 +391,7 @@ footer a:hover { color: var(--fg); text-decoration: underline; }
 
 
 /* Vanlig modus: innpakningen finnes ikke, siden flyter som før */
-body:not(.sheetmode) :is(.stage, .plane, .sheet-wrap, .sheet) { display: contents; }
+body:not(.sheetmode) :is(.stage, .plane, .sheet-wrap, .sheet-clip, .sheet) { display: contents; }
 body:not(.sheetmode) :is(.glow, .edge, #spacer, .bar) { display: none; }
 
 body.sheetmode { background: #070a12; }
@@ -421,7 +421,10 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   position: absolute; left: 50%; top: 0; width: var(--pw); margin-left: calc(var(--pw) / -2);
   will-change: transform;
 }
-.sheetmode .sheet { position: relative; background: var(--bg); clip-path: inset(0 var(--cx)); }
+.sheetmode .sheet { position: relative; background: var(--bg); }
+/* Sidene beskjæres med overflow, ikke clip-path: Safari tegner ikke store, vippede flater med clip-path */
+.sheetmode .sheet-clip { position: relative; margin: 0 var(--cx); overflow: hidden; }
+.sheetmode .sheet-clip > .sheet { margin: 0 calc(-1 * var(--cx)); }
 .sheetmode .glow, .sheetmode .edge { position: absolute; top: 0; bottom: 0; left: var(--cx); right: var(--cx); pointer-events: none; }
 .sheetmode .glow {
   box-shadow:
@@ -439,7 +442,7 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   .settled .sheet-wrap { animation: slide linear both; animation-timeline: scroll(root block); }
   .settled .bar { animation: grow linear both; animation-timeline: scroll(root block); }
 }
-@media print { body.sheetmode :is(.stage, .plane, .sheet-wrap, .sheet) { position: static !important; transform: none !important; clip-path: none !important; } }
+@media print { body.sheetmode :is(.stage, .plane, .sheet-wrap, .sheet-clip, .sheet) { position: static !important; transform: none !important; margin: 0 !important; overflow: visible !important; } }
 </style>
 <!-- besøkstall (umami) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="f0d669c0-108f-42c0-94bb-7fa84323e416" data-domains="popovicdavid.github.io"></script>
@@ -479,7 +482,7 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
 
 <div class="stage" id="stage"><div class="plane" id="plane"><div class="sheet-wrap" id="wrap">
 <div class="glow" aria-hidden="true"></div>
-<div class="sheet" id="sheet">
+<div class="sheet-clip"><div class="sheet" id="sheet">
 <header class="hero">
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="eq" aria-hidden="true">
@@ -666,7 +669,7 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
     <a href="https://github.com/popovicdavid" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
 </footer>
-</div>
+</div></div>
 <div class="edge" aria-hidden="true"></div>
 </div></div></div>
 <div id="spacer"></div>
