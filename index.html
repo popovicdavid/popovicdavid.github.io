@@ -13,8 +13,8 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<meta name="theme-color" content="#080b17" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080b17">
+<meta name="color-scheme" content="dark">
 
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="David Popovic">
@@ -46,12 +46,6 @@
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --gutter: clamp(16px, 4vw, 48px);
   color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f6f7fb; --surface: #ffffff; --fg: #12172a; --muted: #5b637a; --line: #dfe3ee;
-    --accent: #3b2a8a; --accent-2: #1f7d6c; --ink-on-accent: #ffffff; color-scheme: light;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -395,7 +389,6 @@ body:not(.sheetmode) :is(.stage, .plane, .sheet-wrap, .sheet-clip, .sheet) { dis
 body:not(.sheetmode) :is(.glow, .edge, #spacer, .bar) { display: none; }
 
 body.sheetmode { background: #070a12; }
-@media (prefers-color-scheme: light) { body.sheetmode { background: #e4e7f0; } }
 html:has(body.sheetmode) { scroll-behavior: auto; }
 @property --z { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --svh { syntax: '<length>'; inherits: false; initial-value: 8px; }
@@ -821,7 +814,6 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }).observe(hero);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
 
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); buildPalette(); reduce ? still() : frozen ? still(90) : clear(); });
 })();
 
 
