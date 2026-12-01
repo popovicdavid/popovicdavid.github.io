@@ -463,11 +463,30 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   if (location.hostname !== "popovicdavid.github.io") return;
   if (/[?&]meg\b/.test(location.search)) localStorage.setItem("ikke-varsle", "1");
   if (localStorage.getItem("ikke-varsle")) return;
-  var start = Date.now(), sendt = false;
+  var start = Date.now(), sendt = false, synlig = 0, synligFra = start, maks = 0, klikk = [];
   // kilde: ?cv (CV), ?l (LinkedIn), ?fra=x eller ?utm_source=x
   var q = new URLSearchParams(location.search);
   var kilde = q.has("cv") ? "cv" : q.has("l") ? "linkedin" : (q.get("fra") || q.get("utm_source") || "");
-  var r = document.referrer ? new URL(document.referrer).hostname : "";
+  var r = document.referrer || "";
+  // gjenkjenne samme besøkende (bare på denne enheten)
+  var nr = +(localStorage.getItem("bes-nr") || 0) + 1, forste = localStorage.getItem("bes-forste") || "";
+  localStorage.setItem("bes-nr", nr);
+  if (!forste) localStorage.setItem("bes-forste", new Date().toISOString().slice(0, 10));
+  // hvor langt ned og hva som ble klikket
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) maks = Math.max(maks, Math.round(100 * scrollY / h));
+  }, { passive: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("a, button");
+    if (!el || klikk.length > 15) return;
+    var t = el.getAttribute("href") || el.getAttribute("data-lang") || el.getAttribute("aria-label") || el.textContent;
+    klikk.push(String(t).trim().replace(/^mailto:.*/, "e-post").replace(/^tel:.*/, "telefon").slice(0, 50));
+  }, true);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") synligFra = Date.now();
+    else synlig += Date.now() - synligFra;
+  });
   // appen lenken ble åpnet i (innebygd nettleser)
   var ua = navigator.userAgent, app = "";
   [[/Snapchat/i, "Snapchat"], [/Instagram/, "Instagram"], [/FBAN|FBAV|FB_IAB|Messenger/, "Facebook/Messenger"],
@@ -483,8 +502,16 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   });
   function send() {
     if (sendt) return; sendt = true;
-    navigator.sendBeacon("https://besok-varsel.vercel.app/api/besok",
-      JSON.stringify({ d: (Date.now() - start) / 1000, p: location.pathname, r: r, k: kilde, a: app }));
+    var c = navigator.connection || {};
+    if (document.visibilityState === "visible") synlig += Date.now() - synligFra;
+    navigator.sendBeacon("https://besok-varsel.vercel.app/api/besok", JSON.stringify({
+      d: (Date.now() - start) / 1000, v: synlig / 1000, p: location.pathname, r: r.slice(0, 200), k: kilde, a: app,
+      ua: ua, sp: (navigator.languages || [navigator.language]).slice(0, 4).join(", "),
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone, sk: screen.width + "x" + screen.height + " @" + devicePixelRatio + "x",
+      vi: innerWidth + "x" + innerHeight, mo: matchMedia("(prefers-color-scheme: dark)").matches ? "mørk" : "lys",
+      to: navigator.maxTouchPoints || 0, ne: c.effectiveType || "", s: maks, kl: klikk, nr: nr, f: forste,
+      la: document.documentElement.lang
+    }));
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") send(); });
   addEventListener("pagehide", send);
