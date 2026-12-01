@@ -464,9 +464,9 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   if (/[?&]meg\b/.test(location.search)) localStorage.setItem("ikke-varsle", "1");
   if (localStorage.getItem("ikke-varsle")) return;
   var start = Date.now(), sendt = false;
-  // kilde: ?cv, ?fra=x eller ?utm_source=x
+  // kilde: ?cv (CV), ?l (LinkedIn), ?fra=x eller ?utm_source=x
   var q = new URLSearchParams(location.search);
-  var kilde = q.has("cv") ? "cv" : (q.get("fra") || q.get("utm_source") || "");
+  var kilde = q.has("cv") ? "cv" : q.has("l") ? "linkedin" : (q.get("fra") || q.get("utm_source") || "");
   var r = document.referrer ? new URL(document.referrer).hostname : "";
   // appen lenken ble åpnet i (innebygd nettleser)
   var ua = navigator.userAgent, app = "";
@@ -476,7 +476,7 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   // fjern merket fra adresselinja etter at umami har talt besøket
   addEventListener("load", function () {
     setTimeout(function () {
-      ["cv", "fra", "utm_source"].forEach(function (k) { q.delete(k); });
+      ["cv", "l", "fra", "utm_source"].forEach(function (k) { q.delete(k); });
       var s = q.toString();
       history.replaceState(history.state, "", location.pathname + (s ? "?" + s : "") + location.hash);
     }, 1500);
