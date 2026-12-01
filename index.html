@@ -464,11 +464,27 @@ html:has(body.sheetmode) { scroll-behavior: auto; }
   if (/[?&]meg\b/.test(location.search)) localStorage.setItem("ikke-varsle", "1");
   if (localStorage.getItem("ikke-varsle")) return;
   var start = Date.now(), sendt = false;
+  // kilde: ?cv, ?fra=x eller ?utm_source=x
+  var q = new URLSearchParams(location.search);
+  var kilde = q.has("cv") ? "cv" : (q.get("fra") || q.get("utm_source") || "");
+  var r = document.referrer ? new URL(document.referrer).hostname : "";
+  // appen lenken ble åpnet i (innebygd nettleser)
+  var ua = navigator.userAgent, app = "";
+  [[/Snapchat/i, "Snapchat"], [/Instagram/, "Instagram"], [/FBAN|FBAV|FB_IAB|Messenger/, "Facebook/Messenger"],
+   [/LinkedInApp/, "LinkedIn"], [/musical_ly|BytedanceWebview|TikTok/i, "TikTok"], [/Discord/, "Discord"],
+   [/GSA\//, "Google-appen"], [/Outlook/i, "Outlook"]].some(function (a) { return a[0].test(ua) && (app = a[1]); });
+  // fjern merket fra adresselinja etter at umami har talt besøket
+  addEventListener("load", function () {
+    setTimeout(function () {
+      ["cv", "fra", "utm_source"].forEach(function (k) { q.delete(k); });
+      var s = q.toString();
+      history.replaceState(history.state, "", location.pathname + (s ? "?" + s : "") + location.hash);
+    }, 1500);
+  });
   function send() {
     if (sendt) return; sendt = true;
-    var r = document.referrer ? new URL(document.referrer).hostname : "";
     navigator.sendBeacon("https://besok-varsel.vercel.app/api/besok",
-      JSON.stringify({ d: (Date.now() - start) / 1000, p: location.pathname, r: r }));
+      JSON.stringify({ d: (Date.now() - start) / 1000, p: location.pathname, r: r, k: kilde, a: app }));
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") send(); });
   addEventListener("pagehide", send);
